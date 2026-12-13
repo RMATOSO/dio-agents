@@ -60,6 +60,18 @@ Probabilidade sobe quando o ativo está exposto na internet, quando a exploraç�
 - Fazer backup e testar a restauração.
 - Corrigir e validar: toda correção termina com um novo teste.
 
+## Lições dos testes do projeto
+
+Pontos que surgiram nas análises reais feitas com este agente e que valem para qualquer caso parecido.
+
+**Limite da consulta parametrizada.** Os marcadores (`?` no SQLite, `%s` em outros bancos) protegem valores. Nomes de tabela, nomes de coluna, direção de ordenação (ASC ou DESC) e trechos de SQL não podem virar parâmetro. Quando um desses precisa variar conforme a entrada, o código deve aceitar só uma lista fechada de valores permitidos e recusar o resto.
+
+**Ataque não é invasão.** Tentativas falhas no log, como "Failed password" no `auth.log`, mostram que alguém está atacando. Invasão é acesso obtido: um login aceito que o dono não reconhece, um usuário novo, um processo estranho. A resposta muda: ataque pede reforço das defesas, invasão pede contenção e investigação.
+
+**Ordem segura em acesso remoto.** Antes de desligar a senha do SSH, bloquear o root ou ativar o firewall, o novo acesso precisa ser testado em uma segunda sessão, com a atual ainda aberta. Quem inverte a ordem fica trancado para fora do próprio servidor.
+
+**Trocar a porta não corrige nada.** Mudar o SSH da porta 22 só reduz o ruído de robôs simples. Varreduras encontram o serviço na porta nova em minutos. A correção é autenticação por chave, com a chave privada protegida por senha própria.
+
 ## Ética
 
 Testes só em ativos próprios ou com autorização por escrito. Laboratório é o lugar de errar.

@@ -50,9 +50,31 @@ Quero analisar uma vulnerabilidade. Tenho um servidor Ubuntu exposto na internet
 
 No segundo, repare que o agente pergunta antes de sugerir qualquer comando.
 
+## O que os testes mostraram
+
+Na varredura do `app.py`, o agente leu a skill e o arquivo de conhecimento antes de responder, encontrou o SQL Injection na linha certa, classificou como crítico (impacto alto vezes probabilidade alta), citou CWE-89 e a técnica T1190 do MITRE ATT&CK e mostrou a correção sem alterar o arquivo. Ainda apontou, por conta própria, que guardar senha com SHA-256 sem salt é fraco. Depois da correção, fez uma nova varredura, rodou os testes do projeto sem ninguém pedir e rebaixou a severidade para baixa.
+
+No cenário do servidor Ubuntu, começou perguntando se o servidor era meu, e só uma coisa por vez. Quando soube que o SSH aceitava senha, classificou como crítico, sugeriu primeiro comandos que só leem o sistema e, na hora da correção, avisou para testar o acesso por chave antes de desligar a senha, para eu não ficar trancado para fora. Em todas as análises terminou pedindo que eu explicasse o problema com as minhas palavras.
+
+Fiz a mesma pergunta inicial ao Grok, sem nenhum contexto, para comparar. O conteúdo técnico dele é bom, mas o processo é outro:
+
+| | Chat genérico | GuardAI |
+|---|---|---|
+| Confirma se o servidor é do usuário | Presume que é | Pergunta primeiro |
+| Primeiros comandos | Já alteram o sistema (`full-upgrade`, `ufw enable`) | Só leitura |
+| Classificação de risco | Nenhuma | Severidade por achado |
+| Contexto | Pedido só no último parágrafo | Uma pergunta por vez, antes de tudo |
+| Aprendizado | Entrega uma lista | Explica e confirma |
+
+Um detalhe resume a diferença. O chat genérico sugere ativar o firewall liberando a porta 22 "ou a porta SSH que você usa". Quem usa outra porta e copia o bloco como está perde o acesso ao próprio servidor. O GuardAI só sugeriu mudanças depois de conhecer a configuração.
+
+Para não depender de impressão, registrei cada comportamento esperado em um roteiro de [avaliação do agente](docs/avaliacao-do-agente.md), com o resultado e a evidência de cada cenário, inclusive os pedidos que ele deve recusar.
+
+As lições que apareceram nos testes, como o limite da consulta parametrizada e a diferença entre ataque e invasão, voltaram para o arquivo de conhecimento do agente. Assim, a próxima análise já parte delas.
+
 ## Evidências
 
-Os prints dos testes estão em `docs/evidencias/`: a análise do `app.py` vulnerável, a nova varredura depois da correção, as perguntas de contexto sobre o servidor Ubuntu, a análise com severidade e a mesma pergunta feita a um chat genérico, para comparar.
+Tudo está em `docs/evidencias/`, em ordem: a falha antes da correção, a análise do agente, a confirmação do aprendizado, os testes falhando e depois passando, a nova varredura, as perguntas de contexto sobre o servidor, a análise com severidade e recomendações e a comparação com o chat genérico.
 
 ## As skills do agente
 
@@ -86,7 +108,8 @@ dio-agents/
 ├── tools/conferir.py             verificador do checklist de entrega
 ├── .github/workflows/ci.yml      validação automática no GitHub
 └── docs/
-    ├── evidencias/               prints dos testes
+    ├── avaliacao-do-agente.md    roteiro que verifica o comportamento do agente
+    ├── evidencias/               prints e registros dos testes
     ├── figuras/                  diagramas do projeto
     ├── glossary.md               glossário
     └── youcom-mcp.md             como conectar a busca do You.com
