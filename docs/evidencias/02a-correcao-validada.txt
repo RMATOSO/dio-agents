@@ -1,0 +1,14 @@
+(.venv) PS C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents> python app.py
+senha correta      usuario='admin'        -> LIBERADO
+senha incorreta    usuario='admin'        -> BLOQUEADO
+entrada maliciosa  usuario="admin' --"    -> BLOQUEADO
+(.venv) PS C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents> python -m unittest discover -s tests -v
+test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) ... ok
+test_senha_correta_libera (test_app.TestLogin.test_senha_correta_libera) ... ok
+test_senha_incorreta_bloqueia (test_app.TestLogin.test_senha_incorreta_bloqueia) ... ok
+test_usuario_inexistente_bloqueia (test_app.TestLogin.test_usuario_inexistente_bloqueia) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.028s
+
+OK

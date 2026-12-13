@@ -42,12 +42,9 @@ def fazer_login(usuario: str, senha: str) -> bool:
     senha_hash = gerar_hash(senha)
     with sqlite3.connect(DB_PATH) as conexao:
         cursor = conexao.cursor()
-        # VULNERÁVEL: a entrada do usuário é concatenada direto no comando SQL.
-        query = (
-            "SELECT id, username FROM usuarios "
-            f"WHERE username = '{usuario}' AND password_hash = '{senha_hash}'"
-        )
-        cursor.execute(query)
+        # SEGURO: consulta parametrizada, a entrada do usuário é tratada só como dado.
+        query = "SELECT id, username FROM usuarios WHERE username = ? AND password_hash = ?"
+        cursor.execute(query, (usuario, senha_hash))
         resultado = cursor.fetchone()
     return resultado is not None
 

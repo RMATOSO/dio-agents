@@ -1,5 +1,7 @@
 # GuardAI, um DIO Agent que pensa como analista de segurança
 
+[![Validação](https://github.com/rmatoso/dio-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/rmatoso/dio-agents/actions/workflows/ci.yml)
+
 Este repositório parte do [DIO Agent](https://github.com/digitalinnovationone/dio-agent), o mentor de estudos da DIO, e o transforma em um mentor de segurança da informação. Fiz isso como parte do desafio DIO Agents, dentro do curso Santander Cyber Security.
 
 A diferença aparece logo na primeira pergunta. Se você contar a um chat comum que tem um servidor Ubuntu exposto na internet, ele provavelmente já devolve uma lista de comandos. O GuardAI faz o que um profissional faria: quer saber se o servidor é seu, se é laboratório ou produção, o que roda nele e qual é o seu nível. Só depois disso ele avalia o risco e sugere o caminho.
@@ -14,7 +16,13 @@ O agente também ganhou uma base de conhecimento em segurança, `agent/knowledge
 
 Dois arquivos do projeto original foram ajustados. Em `agent/persona.md` entrou uma seção sobre a postura do agente em temas de segurança, e no `AGENTS.md` a skill nova foi registrada junto com o arquivo de conhecimento e uma regra que limita o agente a práticas defensivas.
 
-Para os testes existe o `app.py`, uma tela de login de laboratório com SQL Injection proposital. Por fim, `tools/conferir.py` e `.claude/agents/conferir.md` formam um verificador que confere o checklist de entrega antes de publicar.
+Para os testes existe o `app.py`, uma tela de login de laboratório que começou com SQL Injection proposital e foi corrigida durante o projeto. O `tests/test_app.py` prova a correção: ele tenta seis entradas maliciosas diferentes e falha se qualquer uma delas conseguir entrar. Por fim, `tools/conferir.py` e `.claude/agents/conferir.md` formam um verificador que confere o checklist de entrega antes de publicar.
+
+## Validação automática
+
+A cada envio para o GitHub, o fluxo em `.github/workflows/ci.yml` roda os testes de segurança do login e o checklist de entrega. O selo no topo deste README mostra o resultado da última execução. Se alguém voltar a montar a consulta SQL concatenando o que o usuário digita, os testes falham e o selo fica vermelho.
+
+É a camada de validação da skill levada para o código: a correção não depende de alguém lembrar de testar, ela é verificada sempre.
 
 ## A melhoria que escolhi
 
@@ -28,7 +36,7 @@ Você precisa de um harness, que é o programa onde o agente roda. Usei o Hermes
 
 Abra o terminal dentro da pasta do projeto, a que tem o `AGENTS.md`, e rode `hermes` (ou `claude`). Esse detalhe importa: se o terminal estiver em outra pasta, o agente não encontra os arquivos.
 
-Para ver a falha do laboratório antes de conversar com o agente, rode `python app.py`. A terceira linha da saída mostra um login aceito sem senha.
+Para ver o laboratório funcionando, rode `python app.py`. Para rodar os testes de segurança, use `python -m unittest discover -s tests -v`.
 
 Dois pedidos bons para começar:
 
@@ -74,7 +82,9 @@ dio-agents/
 │   ├── persona.md                personalidade e postura do agente
 │   └── knowledge/                o que o agente sabe (DIO e segurança)
 ├── skills/                       uma pasta por skill, cada uma com seu SKILL.md
+├── tests/test_app.py             testes de segurança do login
 ├── tools/conferir.py             verificador do checklist de entrega
+├── .github/workflows/ci.yml      validação automática no GitHub
 └── docs/
     ├── evidencias/               prints dos testes
     ├── figuras/                  diagramas do projeto

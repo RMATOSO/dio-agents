@@ -1,0 +1,27 @@
+Pergunta do agente (passo 6 da skill vulnerability-analysis):
+Com suas palavras, por que concatenar a entrada no SQL permitiu o ataque, e por que os ? impedem esse mesmo ataque?
+
+Resposta do estudante:
+Concatenar a entrada do usuário no comando SQL permite o ataque porque o banco recebe tudo como um único texto e não tem como separar o que é consulta do que é dado. Por isso a aspa digitada fecha o campo do usuário e o -- transforma o resto em comentário, eliminando a verificação de senha. Com os placeholders ?, o comando é preparado antes e os valores são vinculados depois (bind). A entrada chega como dado puro, e a aspa passa a ser só um caractere dentro do nome de usuário, sem efeito na consulta.
+
+Avaliação do agente (Hermes, modelo meta/muse-ember-1.1:free):
+Avaliação: sua explicação está correta e completa no essencial.
+
+Você acertou os três pontos principais:
+
+- Na concatenação, entrada e comando são montados como um único texto antes de o SQLite analisar a consulta. Por isso, o banco não distingue a intenção de quem digitou: as aspas podem fechar o literal do usuário e virar sintaxe SQL.
+- No caso concreto do app.py, admin' -- produz algo como:
+
+  WHERE username = 'admin' -- ' AND password_hash = '...'
+
+  O -- comenta o restante da linha, inclusive a verificação da senha.
+
+- Com ?, modelo e dados são separados: o SQLite primeiro analisa o comando com os marcadores e só depois recebe os valores vinculados. Esses valores não são reinterpretados como SQL; aspas e -- permanecem apenas caracteres do valor procurado.
+
+Um único refinamento de precisão: dizer que o comando é preparado antes é o modelo lógico correto, embora a biblioteca possa executar internamente preparação e vínculo como etapas próximas. O ponto importante é a separação entre estrutura da consulta e valores.
+
+Também vale a ressalva de que ? protege os valores passados como parâmetros. Ele não protege trechos concatenados à consulta, como nomes de colunas, tabelas ou cláusulas dinâmicas.
+
+Conclusão: aprovado. Sua explicação demonstra o mecanismo real da vulnerabilidade e da correção, não apenas o nome "SQL Injection" e "parâmetros preparados".
+
+Nenhum arquivo foi alterado.

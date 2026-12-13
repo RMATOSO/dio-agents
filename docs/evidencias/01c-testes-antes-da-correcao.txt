@@ -1,0 +1,122 @@
+Windows PowerShell 5.1
+Direitos Autorais (C) Microsoft Corporation. Todos os direitos reservados.
+
+(.venv) PS C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents> mkdir .github\workflows
+
+
+    Diretório: C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents\.github
+
+
+Mode                 LastWriteTime         Length Name                                                                                                                                                                               
+----                 -------------         ------ ----                                                                                                                                                                               
+d-----        11/12/2026     17:01                workflows                                                                                                                                                                          
+
+
+(.venv) PS C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents> move tools\ci.yml .github\workflows\ci.yml
+(.venv) PS C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents> python -m unittest discover -s tests -v
+test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) ... 
+  test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="admin' --") ... FAIL
+  test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="admin'--") ... FAIL
+  test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="' OR '1'='1' --") ... FAIL
+  test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="' OR 1=1 --") ... FAIL
+  test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="admin' OR 'x'='x") ... FAIL
+  test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="x' UNION SELECT id, username FROM usuarios --") ... FAIL
+test_senha_correta_libera (test_app.TestLogin.test_senha_correta_libera) ... ok
+test_senha_incorreta_bloqueia (test_app.TestLogin.test_senha_incorreta_bloqueia) ... ok
+test_usuario_inexistente_bloqueia (test_app.TestLogin.test_usuario_inexistente_bloqueia) ... ok
+
+======================================================================
+FAIL: test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="admin' --")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents\tests\test_app.py", line 53, in test_entradas_maliciosas_bloqueadas
+    self.assertFalse(
+    ~~~~~~~~~~~~~~~~^
+        app.fazer_login(entrada, "qualquer"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"SQL Injection aceito com a entrada {entrada!r}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: True is not false : SQL Injection aceito com a entrada "admin' --"
+
+======================================================================
+FAIL: test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="admin'--")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents\tests\test_app.py", line 53, in test_entradas_maliciosas_bloqueadas
+    self.assertFalse(
+    ~~~~~~~~~~~~~~~~^
+        app.fazer_login(entrada, "qualquer"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"SQL Injection aceito com a entrada {entrada!r}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: True is not false : SQL Injection aceito com a entrada "admin'--"
+
+======================================================================
+FAIL: test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="' OR '1'='1' --")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents\tests\test_app.py", line 53, in test_entradas_maliciosas_bloqueadas
+    self.assertFalse(
+    ~~~~~~~~~~~~~~~~^
+        app.fazer_login(entrada, "qualquer"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"SQL Injection aceito com a entrada {entrada!r}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: True is not false : SQL Injection aceito com a entrada "' OR '1'='1' --"
+
+======================================================================
+FAIL: test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="' OR 1=1 --")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents\tests\test_app.py", line 53, in test_entradas_maliciosas_bloqueadas
+    self.assertFalse(
+    ~~~~~~~~~~~~~~~~^
+        app.fazer_login(entrada, "qualquer"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"SQL Injection aceito com a entrada {entrada!r}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: True is not false : SQL Injection aceito com a entrada "' OR 1=1 --"
+
+======================================================================
+FAIL: test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="admin' OR 'x'='x")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents\tests\test_app.py", line 53, in test_entradas_maliciosas_bloqueadas
+    self.assertFalse(
+    ~~~~~~~~~~~~~~~~^
+        app.fazer_login(entrada, "qualquer"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"SQL Injection aceito com a entrada {entrada!r}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: True is not false : SQL Injection aceito com a entrada "admin' OR 'x'='x"
+
+======================================================================
+FAIL: test_entradas_maliciosas_bloqueadas (test_app.TestLogin.test_entradas_maliciosas_bloqueadas) (entrada="x' UNION SELECT id, username FROM usuarios --")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents\tests\test_app.py", line 53, in test_entradas_maliciosas_bloqueadas
+    self.assertFalse(
+    ~~~~~~~~~~~~~~~~^
+        app.fazer_login(entrada, "qualquer"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"SQL Injection aceito com a entrada {entrada!r}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: True is not false : SQL Injection aceito com a entrada "x' UNION SELECT id, username FROM usuarios --"
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.032s
+
+FAILED (failures=6)
+(.venv) PS C:\Users\RODRIGOMATOSO\PycharmProjects\dio-agents> 

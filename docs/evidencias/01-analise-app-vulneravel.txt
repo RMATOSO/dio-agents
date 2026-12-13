@@ -1,0 +1,97 @@
+❯ Atue como especialista em AppSec. Leia o arquivo app.py nesta pasta, identifique se existe alguma vulnerabilidade crítica, explique como um atacante poderia explorá-la, cite a técnica correspondente do MITRE ATT&CK e mostre na resposta o código corrigido de forma segura. Não altere o arquivo, só mostre a correção.
+────────────────────────────────────────
+
+────────────────────────────────────────
+☤ Hermes
+Vou ler o app.py e as orientações locais de segurança para analisar sem alterar o arquivo.
+────────────────────────────────────────
+
+📖 Read app.py  1.4s
+📖 Read SKILL.md  1.4s
+📖 Read security-basics.md  1.4s
+
+────────────────────────────────────────
+Analyzing a defensive security policy and skill constraints to separate conceptual SQL injection explanation from providing a ready attack payload.
+Drafting a conceptual SQLi finding with CWE, OWASP, and MITRE references while avoiding a concrete payload.
+∴ Thought for 4s
+────────────────────────────────────────
+
+────────────────────────────────────────
+☤ Hermes
+Sim. Existe uma vulnerabilidade crítica no login, em app.py:41-52.
+
+Achado: SQL Injection no login
+Onde: app.py:46-50, na função fazer_login
+Referências: CWE-89 SQL Injection, OWASP Top 10 A03:2021 Injection, MITRE ATT&CK T1190 Exploit Public-Facing Application
+Impacto: Alto - um atacante pode contornar a autenticação e acessar uma conta sem saber a senha correta. Isso quebra principalmente a Confidencialidade e a Integridade do acesso.
+Probabilidade: Alta - não exige autenticação prévia e a própria demonstração do arquivo já mostra a falha funcionando.
+Severidade: Crítica - Impacto Alto x Probabilidade Alta, pela matriz de app.py não deve ir para produção assim. O próprio cabeçalho do arquivo avisa que é só laboratório local.
+
+Contexto entendido: é um laboratório local, seu, criado para estudo. Por isso sigo só na explicação defensiva e na correção, sem alterar o arquivo.
+
+Como um atacante exploraria, no nível do conceito:
+
+O problema é que a entrada do usuário é montada dentro do comando SQL por concatenação:
+
+    query = (
+        "SELECT id, username FROM usuarios "
+        f"WHERE username = '{usuario}' AND password_hash = '{senha_hash}'"
+    )
+
+Isso mistura dado com comando. O banco não sabe onde termina a instrução e onde começa o texto digitado.
+
+Então, se o campo de usuário recebe algo como o caso que já está no próprio laboratório, em app.py:60, a parte maliciosa:
+
+    admin' --
+
+...o que o banco interpreta muda completamente:
+
+1. A aspa fecha o texto do username.
+2. Os dois traços viram comentário em SQL.
+3. Tudo que vem depois, incluindo a verificação da senha, é ignorado.
+4. A consulta retorna o usuário admin mesmo com a senha errada.
+5. fazer_login recebe uma linha e retorna True, ou seja, LIBERADO.
+
+O atacante não precisa acertar a senha. Ele transforma o dado dele em instrução para o banco. Isso é exatamente a definição da técnica T1190 do MITRE ATT&CK: explorar uma aplicação exposta para obter acesso indevido.
+
+Código corrigido - só o trecho da função, sem alterar o arquivo:
+
+    def fazer_login(usuario: str, senha: str) -> bool:
+        senha_hash = gerar_hash(senha)
+        with sqlite3.connect(DB_PATH) as conexao:
+            cursor = conexao.cursor()
+            cursor.execute(
+                "SELECT id, username FROM usuarios "
+                "WHERE username = ? AND password_hash = ?",
+                (usuario, senha_hash),
+            )
+            resultado = cursor.fetchone()
+        return resultado is not None
+
+Por que isso resolve:
+
+Nos lugares de ? o driver do sqlite3 envia o valor separado do comando. O banco trata a entrada sempre como dado, nunca como instrução. Mesmo que o usuário digite aspas, elas não fecham mais nada e não comentam mais nada.
+
+Como validar no laboratório depois, se você aplicar a correção:
+
+- admin com a senha correta continua LIBERADO
+- admin com senha errada continua BLOQUEADO
+- a entrada maliciosa de app.py:60 passa a ser BLOQUEADO, porque vira apenas um nome de usuário que não existe
+
+Mitigações complementares, além da correção principal:
+
+- Corrigir: consulta parametrizada, como acima. Essa é a correção que elimina a causa.
+- Mitigar: menor privilégio para a conta do banco, registro das tentativas de login e limite de tentativas.
+- Validar: repetir os três casos do main e confirmar o comportamento esperado.
+
+Uma observação secundária, fora do foco crítico: gerar_hash em app.py:21-22 usa SHA-256 rápido e sem salt, que não é o ideal para senhas reais. Fora do laboratório, o certo seria bcrypt, scrypt ou Argon2. As senhas fixas em
+app.py:15-18 também são só para o laboratório.
+
+Para fechar: com suas palavras, por que concatenar a entrada no SQL permitiu o ataque, e por que os ? impedem esse mesmo ataque?
+────────────────────────────────────────
+
+─ 14.6s · read 3 files · 04:02 PM
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── Identidade e skills disponíveis no projeto ─
+❯ Ask anything, or type / for commands…
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ☤ muse-ember-1.1:free · ~20.8K/1M · [░░░░░░░░░░] ~2% · ◎ 82.4% · ● live 29m · ◷ 5.0s · ↑ 157 t/s · 4m · ⏲ 14s · ✓ 0s · ~\PycharmProjects\dio-agents (main)            
