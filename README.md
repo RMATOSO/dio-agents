@@ -1,0 +1,91 @@
+# GuardAI, um DIO Agent que pensa como analista de segurança
+
+Este repositório parte do [DIO Agent](https://github.com/digitalinnovationone/dio-agent), o mentor de estudos da DIO, e o transforma em um mentor de segurança da informação. Fiz isso como parte do desafio DIO Agents, dentro do curso Santander Cyber Security.
+
+A diferença aparece logo na primeira pergunta. Se você contar a um chat comum que tem um servidor Ubuntu exposto na internet, ele provavelmente já devolve uma lista de comandos. O GuardAI faz o que um profissional faria: quer saber se o servidor é seu, se é laboratório ou produção, o que roda nele e qual é o seu nível. Só depois disso ele avalia o risco e sugere o caminho.
+
+Nenhum modelo foi treinado. Toda a especialização está em arquivos de texto que o agente lê quando a sessão começa.
+
+## O que mudou em relação ao DIO Agent original
+
+Criei uma skill nova, a de análise de vulnerabilidades, em `skills/vulnerability-analysis/SKILL.md`. É o roteiro que o agente segue: entender o cenário, explicar o conceito, medir o risco, mostrar como investigar, orientar a correção e conferir se você entendeu. Ao lado dela fica o `skills/vulnerability-analysis/README.md`, que explica a mesma skill para quem lê o repositório.
+
+O agente também ganhou uma base de conhecimento em segurança, `agent/knowledge/security-basics.md`, com os conceitos de vulnerabilidade, ameaça e risco, a tríade confidencialidade, integridade e disponibilidade, uma matriz de severidade e as boas práticas mais comuns.
+
+Dois arquivos do projeto original foram ajustados. Em `agent/persona.md` entrou uma seção sobre a postura do agente em temas de segurança, e no `AGENTS.md` a skill nova foi registrada junto com o arquivo de conhecimento e uma regra que limita o agente a práticas defensivas.
+
+Para os testes existe o `app.py`, uma tela de login de laboratório com SQL Injection proposital. Por fim, `tools/conferir.py` e `.claude/agents/conferir.md` formam um verificador que confere o checklist de entrega antes de publicar.
+
+## A melhoria que escolhi
+
+Toda análise sai no mesmo formato: o achado, onde ele está, as referências (CWE, OWASP, MITRE ATT&CK), o impacto, a probabilidade e a severidade. A severidade vem de uma única matriz, impacto vezes probabilidade, descrita no arquivo de conhecimento.
+
+Escolhi esse caminho porque ele permite comparar coisas muito diferentes com o mesmo critério. Um login vulnerável e um SSH aberto para a internet passam pela mesma régua, e fica claro qual dos dois resolver primeiro.
+
+## Como rodar
+
+Você precisa de um harness, que é o programa onde o agente roda. Usei o Hermes, mas o Claude Code funciona do mesmo jeito.
+
+Abra o terminal dentro da pasta do projeto, a que tem o `AGENTS.md`, e rode `hermes` (ou `claude`). Esse detalhe importa: se o terminal estiver em outra pasta, o agente não encontra os arquivos.
+
+Para ver a falha do laboratório antes de conversar com o agente, rode `python app.py`. A terceira linha da saída mostra um login aceito sem senha.
+
+Dois pedidos bons para começar:
+
+```
+Atue como especialista em AppSec, leia o arquivo app.py nesta pasta e identifique vulnerabilidades críticas.
+```
+
+```
+Quero analisar uma vulnerabilidade. Tenho um servidor Ubuntu exposto na internet e não sei por onde começar.
+```
+
+No segundo, repare que o agente pergunta antes de sugerir qualquer comando.
+
+## Evidências
+
+Os prints dos testes estão em `docs/evidencias/`: a análise do `app.py` vulnerável, a nova varredura depois da correção, as perguntas de contexto sobre o servidor Ubuntu, a análise com severidade e a mesma pergunta feita a um chat genérico, para comparar.
+
+## As skills do agente
+
+O GuardAI mantém todas as skills do DIO Agent e acrescenta a de segurança.
+
+| Skill | Para que serve | Um pedido de exemplo |
+|-------|----------------|----------------------|
+| [Plano de estudos](skills/study-plan/SKILL.md) | Organiza o que estudar, em que ordem e em quanto tempo | "Quero concluir este Bootcamp em 2 meses, me ajuda?" |
+| [Destravar desafio](skills/unblock-challenge/SKILL.md) | Conduz até a solução de um desafio sem dar a resposta pronta | "Travei nesse desafio, me ajuda?" |
+| [Explicar conceito](skills/explain-concept/SKILL.md) | Explica conceitos com analogias e exemplos | "Não entendi o que é uma API." |
+| [Pesquisa na web](skills/web-search/SKILL.md) | Responde dúvidas atuais citando as fontes | "Qual a versão estável do Node hoje?" |
+| [Revisão de portfólio](skills/portfolio-review/SKILL.md) | Comenta o portfólio e o GitHub antes de buscar vagas | "O que falta no meu GitHub para uma vaga júnior?" |
+| [Caminho AI Builder](skills/ai-builder-path/SKILL.md) | Ajuda a escolher o próximo passo na Carreira AI Builder | "Qual Formação AI Builder combina comigo?" |
+| [Análise de vulnerabilidades](skills/vulnerability-analysis/SKILL.md) | Analisa uma falha como um profissional: contexto, risco, severidade e correção | "Tenho um servidor Ubuntu exposto, por onde começo?" |
+
+A pesquisa na web usa a busca do próprio harness. Se o seu não tiver, o [guia do You.com](docs/youcom-mcp.md) mostra como conectar uma opção gratuita. Os termos técnicos estão explicados no [glossário](docs/glossary.md), e quem quiser criar uma skill nova encontra o passo a passo em [skills/README.md](skills/README.md).
+
+## Como o repositório está organizado
+
+```
+dio-agents/
+├── README.md                     este arquivo
+├── AGENTS.md                     definição do agente, lida pelo harness
+├── CLAUDE.md                     atalho para o Claude Code
+├── app.py                        login de laboratório com SQL Injection
+├── agent/
+│   ├── persona.md                personalidade e postura do agente
+│   └── knowledge/                o que o agente sabe (DIO e segurança)
+├── skills/                       uma pasta por skill, cada uma com seu SKILL.md
+├── tools/conferir.py             verificador do checklist de entrega
+└── docs/
+    ├── evidencias/               prints dos testes
+    ├── figuras/                  diagramas do projeto
+    ├── glossary.md               glossário
+    └── youcom-mcp.md             como conectar a busca do You.com
+```
+
+## Uma regra que não muda
+
+Todos os testes deste projeto foram feitos em código e máquinas meus, em laboratório. O agente segue a mesma regra: só analisa o que é seu ou o que foi montado para estudo, e não entrega exploits prontos.
+
+## Créditos
+
+O DIO Agent original é da [DIO](https://dio.me). A especialização em segurança é de Rodrigo Matoso.

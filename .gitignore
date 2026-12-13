@@ -1,0 +1,24 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Arquivos locais do harness
+.claude/settings.local.json
+.antigravity/
+*.local
+
+# Logs e temporários
+*.log
+.tmp/
+
+# Python e laboratório
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+banco_de_dados.db
+
+# Material do curso e arquivos temporários do Word
+ENSINANDO DIO AGENTS.docx
+~$*
