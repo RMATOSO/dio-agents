@@ -1,7 +1,10 @@
-"""Login de laboratório com SQL Injection proposital.
+"""Login de laboratório usado no estudo de SQL Injection com o GuardAI (DIO Agent).
 
-Uso exclusivo em ambiente local para estudo com o GuardAI (DIO Agent).
-Não reutilize este código em produção.
+A primeira versão montava a consulta concatenando o que o usuário digitava, o que
+permitia entrar sem senha. Esta versão usa consulta parametrizada, e os testes em
+tests/test_app.py garantem que a falha não volte.
+
+Uso exclusivo em ambiente local para estudo.
 
     python app.py            cria o banco de teste e roda a demonstração
 """

@@ -1,0 +1,43 @@
+────────────────────────────────────────
+❯ O arquivo app.py foi atualizado. Faça uma nova varredura e confirme se o SQL Injection foi mitigado. Não altere nenhum arquivo.
+────────────────────────────────────────
+
+────────────────────────────────────────
+☤ Hermes
+Vou fazer a nova varredura no app.py atualizado, sem alterar nada — só leitura e verificação.
+────────────────────────────────────────
+
+📖 Read persona.md  2.0s
+📖 Read SKILL.md  2.0s
+📖 Read app.py  2.0s
+📖 Read security-basics.md  1.6s
+🔎 Grep execute\(|executemany\(|executescript\(|SELECT|INSERT|UPDATE|DELETE  1.6s
+💻 $ git status --short + 2 commands  0.7s
+📖 Read test_app.py  0.9s
+📖 Read conferir.py  0.9s
+💻 $ python -m unittest discover -s tests -v + 2 commands  0.9s
+
+────────────────────────────────────────
+☤ Hermes
+Confirmado: o SQL Injection no login foi mitigado no app.py atual. Nenhum arquivo foi alterado — git status permaneceu limpo após a varredura.
+
+Achado: SQL Injection no login (CWE-89) — mitigado
+Onde: app.py:46-47
+Impacto: Alto, se explorado (bypass de autenticação, confidencialidade/integridade)
+Probabilidade após a correção: Baixa
+Severidade residual: Baixa
+
+Evidência estática:
+  - app.py:46 usa "WHERE username = ? AND password_hash = ?"
+  - app.py:47 passa (usuario, senha_hash) como parâmetros separados em cursor.execute(query, (...))
+  - A entrada do usuário agora é tratada só como dado, nunca como parte do comando SQL. Não há concatenação nem f-string nas consultas.
+  - O INSERT em app.py:36 também é parametrizado. As demais execuções (DROP/CREATE, linhas 28-34) são constantes, sem entrada do usuário.
+
+Evidência dinâmica (testes existentes, com banco temporário):
+  - 4 testes executados, todos OK (exit 0)
+  - Senha correta libera, senha errada e usuário inexistente bloqueiam
+  - As 6 entradas maliciosas foram bloqueadas, incluindo variantes com comentário (--) e UNION SELECT (tests/test_app.py:18-25)
+  - tools/conferir.py também aprovou: "[OK] app.py: consultas parametrizadas" — 0 falhas, 1 aviso não relacionado (remote origin ausente)
+
+Observação: a docstring da linha 1 ainda diz "SQL Injection proposital", mas é só texto desatualizado, não código vulnerável. Fora do escopo desta varredura, fica o registro de que gerar_hash (app.py:21-22) usa SHA-256 simples —
+vale trocar por bcrypt/Argon2 em produção, mas isso não afeta a conclusão sobre SQL Injection.
