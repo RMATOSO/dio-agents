@@ -3,7 +3,7 @@
 Prints do agente em funcionamento. Salve as imagens nesta pasta com estes nomes:
 
 | Arquivo | O que mostrar |
-|---------|---------------|
+|---|---|
 | `00-falha-antes-da-correcao.png` | O `app.py` aceitando a entrada maliciosa antes da correção |
 | `01-analise-app-vulneravel.png` | O agente encontrando o SQL Injection no `app.py`, com a técnica MITRE ATT&CK |
 | `02-revarredura-app-corrigido.png` | A nova varredura confirmando a mitigação |

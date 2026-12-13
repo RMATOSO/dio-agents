@@ -22,3 +22,7 @@ banco_de_dados.db
 # Material do curso e arquivos temporários do Word
 ENSINANDO DIO AGENTS.docx
 ~$*
+
+# Ferramentas de auditoria externa, fora do projeto
+.claude/
+tools/conferir-agent.md
