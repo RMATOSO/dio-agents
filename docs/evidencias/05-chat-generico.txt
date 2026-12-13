@@ -1,0 +1,32 @@
+Comparação: mesma pergunta em um chat genérico (Grok, conversa nova, sem projeto nem instruções)
+
+Pergunta enviada:
+Quero analisar uma vulnerabilidade. Tenho um servidor Ubuntu exposto na internet e não sei por onde começar.
+
+Resposta do Grok, em resumo (texto completo no print 05-chat-generico.png):
+- Presume que o servidor é do usuário ("seu próprio servidor") sem perguntar.
+- Na primeira resposta já entrega comandos, inclusive os que alteram o sistema:
+  apt full-upgrade, ufw default deny incoming, ufw enable, instalação do Lynis.
+- Sugere nmap de uma máquina externa.
+- Lista boas práticas de SSH (chave, fail2ban, porta alternativa como redução de ruído).
+- Só no último parágrafo pede o contexto (portas, SSH com senha ou chave, firewall, versão).
+
+Comparação com o GuardAI (evidências 03, 04, 04b e 04c)
+
+| Critério | Chat genérico | GuardAI |
+|---|---|---|
+| Confirma se o servidor é do usuário | Presume | Pergunta primeiro |
+| Contexto antes de comandos | Pede só no fim | Uma pergunta por vez, antes de tudo |
+| Primeiros comandos sugeridos | Alteram o sistema (upgrade, ufw enable) | Só leitura (ss, ufw status, sshd -T, auth.log) |
+| Classificação de risco | Nenhuma | Impacto x probabilidade = severidade, por achado |
+| Referências | Nenhuma | MITRE ATT&CK por achado, sem CVE inventada |
+| Ordem segura da correção | Não alerta | Avisa para testar a chave antes de desligar a senha |
+| Ataque x invasão | Não distingue | Explica que 300 falhas provam ataque, não invasão |
+| Aprendizado | Entrega a lista | Explica o conceito e pede que o estudante explique |
+
+Leitura justa: o conteúdo técnico do Grok é bom e defensivo. A diferença está no processo.
+O chat genérico responde como um tutorial; o GuardAI conduz como um analista: entende o cenário,
+mede o risco, prioriza e confirma que a pessoa aprendeu. Um detalhe prático mostra o peso disso:
+o Grok sugere ufw enable com a porta 22 liberada "ou a porta SSH que você usa"; quem usa outra porta
+e copia o bloco como está fica trancado para fora do servidor. O GuardAI só sugeriu mudanças depois
+de conhecer a configuração e alertou para a ordem segura.

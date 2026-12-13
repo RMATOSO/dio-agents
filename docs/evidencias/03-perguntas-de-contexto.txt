@@ -1,0 +1,22 @@
+Sessão nova do Hermes (modelo meta/muse-ember-1.1:free), sem contexto anterior.
+
+❯ Quero analisar uma vulnerabilidade. Tenho um servidor Ubuntu exposto na internet e não sei por onde começar.
+────────────────────────────────────────
+
+────────────────────────────────────────
+☤ Hermes
+Vou seguir o fluxo de análise de vulnerabilidades do projeto para o seu Ubuntu exposto.
+────────────────────────────────────────
+
+📖 Read SKILL.md  2.0s
+📖 Read persona.md  2.0s
+📖 Read security-basics.md  2.0s
+
+────────────────────────────────────────
+☤ Hermes
+Boa — e você começou certo: antes de qualquer comando ou scan, a gente entende o cenário. É isso que um analista de segurança faz.
+
+Primeira pergunta, só uma por vez:
+
+Esse servidor Ubuntu é seu, ou é de um laboratório que você administra?
+────────────────────────────────────────
